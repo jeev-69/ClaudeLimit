@@ -248,15 +248,14 @@ function updateFloatingWidget() {
 
       if (el) {
 
-        if (usage.limitReached) {
+        const label = usage.limitReached
+          ? "Limit reached"
+          : percent + "% used";
 
-          el.innerText =
-            "Limit reached";
-
-        } else {
-
-          el.innerText =
-            percent + "% used";
+        // The body observer also sees widget text changes. Rewriting an
+        // unchanged label can trigger another limit check and storage write.
+        if (el.innerText !== label) {
+          el.innerText = label;
         }
       }
     }
