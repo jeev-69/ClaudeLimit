@@ -11,6 +11,8 @@ Minimal Claude AI usage tracker Chrome extension.
 - Floating usage widget
 - ASCII terminal UI
 
+Token estimates follow the currently visible conversation, including streamed response text and conversation changes. Unchanged totals do not trigger another usage save. These are character-based estimates, not authoritative account-wide token counts or Claude quota measurements.
+
 ## Install
 
 1. Download ZIP

@@ -1,6 +1,6 @@
 console.log("ClaudeMeter loaded");
 
-const processedMessages = new WeakSet();
+let lastUsageSnapshot = "";
 
 /* More realistic free-tier estimation */
 const MAX_SESSION_TOKENS = 1000;
@@ -110,6 +110,12 @@ function saveUsage() {
   const totalTokens =
     getConversationTokens();
 
+  // Text can grow inside an existing assistant message during streaming.
+  // Compare totals rather than remembering only newly inserted prompt nodes.
+  const snapshot = `${prompts}:${totalTokens}`;
+  if (snapshot === lastUsageSnapshot) return;
+  lastUsageSnapshot = snapshot;
+
   const usage = {
 
     prompts,
@@ -133,29 +139,7 @@ function saveUsage() {
 /* ---------------- PROCESS MESSAGES ---------------- */
 
 function processMessages() {
-
-  const messages =
-    document.querySelectorAll(
-      '[data-testid="user-message"]'
-    );
-
-  let hasNew = false;
-
-  messages.forEach((message) => {
-
-    if (
-      processedMessages.has(message)
-    ) return;
-
-    processedMessages.add(message);
-
-    hasNew = true;
-  });
-
-  if (hasNew) {
-    saveUsage();
-  }
-
+  saveUsage();
   detectLimitState();
 }
 
@@ -169,6 +153,7 @@ const observer =
 
 observer.observe(document.body, {
   childList: true,
+  characterData: true,
   subtree: true
 });
 

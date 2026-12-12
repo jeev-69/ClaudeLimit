@@ -13,11 +13,14 @@ function loadContentScript(pageText) {
   const tasks = [];
   let usage = {};
   let observer;
+  let observerOptions;
+  let userMessages = [];
+  let assistantMessages = [];
   let writes = 0;
   let textMutations = 0;
 
-  function changed() {
-    if (observer) tasks.push(() => observer());
+  function changed(type = "childList") {
+    if (observer && observerOptions[type]) tasks.push(() => observer());
   }
 
   function element() {
@@ -45,13 +48,15 @@ function loadContentScript(pageText) {
         innerText: pageText,
         appendChild(node) { elements.set(node.id, node); changed(); }
       },
-      querySelectorAll() { return []; },
+      querySelectorAll(selector) {
+        return selector === '[data-testid="user-message"]' ? userMessages : assistantMessages;
+      },
       getElementById(id) { return elements.get(id) || null; },
       createElement: element
     },
     MutationObserver: class {
       constructor(callback) { this.callback = callback; }
-      observe() { observer = this.callback; }
+      observe(target, options) { observer = this.callback; observerOptions = options; }
     },
     chrome: {
       storage: {
@@ -83,6 +88,12 @@ function loadContentScript(pageText) {
       usage = nextUsage;
       vm.runInContext("updateFloatingWidget()", context);
     },
+    conversation(prompts, responses, type = "childList") {
+      userMessages = prompts.map((text, i) => Object.assign(userMessages[i] || {}, { innerText: text }));
+      assistantMessages = responses.map((text, i) => Object.assign(assistantMessages[i] || {}, { innerText: text }));
+      changed(type);
+    },
+    usage() { return usage; },
     label() { return elements.get("cm-percent").innerText; },
     mutations() { return textMutations; },
     writes() { return writes; }
@@ -109,4 +120,25 @@ test("unchanged widget renders do not mutate the DOM; changed usage still render
   script.render({ tokens: 500 });
   script.flush();
   assert.equal(script.label(), "50% used");
+});
+
+
+test("streamed assistant text updates tokens without adding a user message", () => {
+  const script = loadContentScript("A conversation");
+  script.conversation(["hello"], ["Hi"]);
+  script.flush();
+  assert.equal(script.usage().prompts, 1);
+  assert.equal(script.usage().tokens, 3);
+  script.conversation(["hello"], ["Hello there, friend!"], "characterData");
+  script.flush();
+  assert.equal(script.usage().prompts, 1);
+  assert.equal(script.usage().tokens, 7);
+  const writes = script.writes();
+  script.conversation(["hello"], ["Hello there, friend!"], "characterData");
+  script.flush();
+  assert.equal(script.writes(), writes, "Unchanged totals must not write storage again");
+  script.conversation([], []);
+  script.flush();
+  assert.equal(script.usage().tokens, 0);
+  assert.equal(script.usage().prompts, 0);
 });
