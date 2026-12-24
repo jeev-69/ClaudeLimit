@@ -19,7 +19,8 @@ const MAX_SESSION_TOKENS = 1000;
 /* ---------------- SAFE NUMBER ---------------- */
 
 function safeNumber(value) {
-  return Number(value) || 0;
+  const number = Number(value);
+  return Number.isFinite(number) ? Math.max(0, number) : 0;
 }
 
 /* ---------------- RENDER UI ---------------- */
