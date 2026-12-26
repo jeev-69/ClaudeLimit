@@ -27,10 +27,10 @@ Coming soon.
 
 ## Development checks
 
-With Node.js 18 or newer, run the content-script regression tests without installing dependencies:
+With Node.js 18 or newer, run the regression tests without installing dependencies:
 
 ```sh
-node --test tests/content.test.cjs
+node --test tests/content.test.cjs tests/popup.test.cjs
 ```
 
-These tests simulate DOM mutations and asynchronous extension storage callbacks to check that the floating widget settles when a free-message limit is visible and still updates when usage changes. They do not validate Claude's live page selectors or its actual usage limits.
+The content-script tests simulate DOM mutations and asynchronous extension storage callbacks to check that the floating widget settles when a free-message limit is visible and still updates when usage changes. The popup tests check that invalid stored counts do not break rendering and that live updates respect the usage cap. These tests do not validate Claude's live page selectors or its actual usage limits.
