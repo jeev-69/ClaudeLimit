@@ -1,20 +1,20 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+  <meta charset="utf-8">
+  <title>ClaudeLimit usage</title>
   <link rel="stylesheet" href="popup.css">
 </head>
 
 <body>
 
-<div class="terminal">
+<main class="terminal">
 
-  <div class="title">
-    CLAUDELIMIT
-  </div>
+  <h1 class="title">CLAUDELIMIT</h1>
 
   <div class="line">
     usage
-    <span id="bar">
+    <span id="bar" aria-hidden="true">
       [----------]
     </span>
     <span id="usage">0%</span>
@@ -35,7 +35,7 @@
     <span id="reset">~5h</span>
   </div>
 
-</div>
+</main>
 
 <script src="popup.js"></script>
 
