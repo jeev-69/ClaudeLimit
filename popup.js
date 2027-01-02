@@ -26,6 +26,7 @@ function safeNumber(value) {
 /* ---------------- RENDER UI ---------------- */
 
 function renderUsage(usage = {}) {
+  usage = usage || {};
 
   const prompts =
     safeNumber(usage.prompts);
